@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>신제품 출시 결과 보고 (예시)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e5e7eb; font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif; color: #111827; }
+  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; background: #ffffff; margin: 24px auto; }
+  .notes { display: none; }
+  .bar-top { position: absolute; left: 0; top: 0; width: 1280px; height: 8px; background: #2563eb; }
+  .tag { position: absolute; left: 72px; top: 56px; font-size: 14px; font-weight: 700; color: #2563eb; letter-spacing: 2px; }
+  .title { position: absolute; left: 72px; top: 82px; font-size: 38px; font-weight: 800; }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 28px; height: 20px; font-size: 12px; color: #9ca3af; }
+  .foot .r { position: absolute; right: 0; top: 0; }
+
+  /* 표지 */
+  .cover { background: #ffffff; }
+  .cover .side { position: absolute; left: 0; top: 0; width: 460px; height: 720px; background: #2563eb; }
+  .cover .side .big { position: absolute; left: 64px; bottom: 64px; font-size: 120px; font-weight: 800; color: #ffffff; line-height: 1; }
+  .cover .side .lbl { position: absolute; left: 64px; top: 64px; font-size: 16px; font-weight: 700; color: #bfdbfe; letter-spacing: 3px; }
+  .cover h1 { position: absolute; left: 540px; top: 230px; width: 660px; font-size: 52px; font-weight: 800; line-height: 1.25; }
+  .cover .sub { position: absolute; left: 540px; top: 400px; font-size: 20px; color: #4b5563; }
+  .cover .who { position: absolute; left: 540px; top: 590px; font-size: 15px; color: #6b7280; line-height: 1.7; }
+
+  /* KPI */
+  .kpis { position: absolute; left: 72px; top: 190px; width: 1136px; display: flex; gap: 24px; }
+  .kpi { flex: 1; height: 200px; background: #f3f6fc; border-radius: 14px; padding: 28px; }
+  .kpi .k { font-size: 15px; color: #4b5563; font-weight: 600; }
+  .kpi .v { margin-top: 18px; font-size: 48px; font-weight: 800; color: #111827; }
+  .kpi .v small { font-size: 20px; font-weight: 700; color: #6b7280; margin-left: 4px; }
+  .kpi .d { margin-top: 12px; font-size: 15px; font-weight: 700; color: #16a34a; }
+  .kpi .d.down { color: #dc2626; }
+  .summary { position: absolute; left: 72px; top: 430px; width: 1136px; height: 200px; border: 1px solid #e5e7eb; border-left: 5px solid #2563eb; padding: 26px 32px; }
+  .summary h3 { font-size: 18px; font-weight: 800; }
+  .summary ul { margin-top: 12px; padding-left: 22px; font-size: 16px; line-height: 1.85; color: #374151; }
+
+  /* 진행률 */
+  .prog { position: absolute; left: 72px; top: 190px; width: 640px; }
+  .prog .row { margin-bottom: 34px; }
+  .prog .name { font-size: 17px; font-weight: 700; }
+  .prog .pct { position: absolute; right: 0; font-size: 17px; font-weight: 800; color: #2563eb; }
+  .prog .track { margin-top: 12px; height: 14px; background: #e5e7eb; border-radius: 7px; position: relative; }
+  .prog .fill { position: absolute; left: 0; top: 0; height: 14px; background: #2563eb; border-radius: 7px; }
+  .prog .row-h { position: relative; }
+  .memo { position: absolute; left: 780px; top: 190px; width: 428px; height: 440px; background: #111827; border-radius: 16px; padding: 36px; color: #e5e7eb; }
+  .memo h3 { font-size: 20px; font-weight: 800; color: #ffffff; }
+  .memo p { margin-top: 18px; font-size: 16px; line-height: 1.8; color: #d1d5db; }
+  .memo .em { margin-top: 26px; font-size: 26px; font-weight: 800; color: #93c5fd; line-height: 1.4; }
+
+  /* 비교 */
+  .cols { position: absolute; left: 72px; top: 190px; width: 1136px; display: flex; gap: 32px; }
+  .col { flex: 1; height: 440px; border-radius: 16px; padding: 34px 36px; }
+  .col.a { background: #f9fafb; border: 1px solid #e5e7eb; }
+  .col.b { background: #eff6ff; border: 2px solid #2563eb; }
+  .col .chip { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; background: #e5e7eb; color: #374151; }
+  .col.b .chip { background: #2563eb; color: #fff; }
+  .col h3 { margin-top: 18px; font-size: 26px; font-weight: 800; }
+  .col ul { margin-top: 18px; padding-left: 22px; font-size: 17px; line-height: 2; color: #374151; }
+
+  /* 마무리 */
+  .end { background: #2563eb; color: #fff; }
+  .end h2 { position: absolute; left: 72px; top: 250px; font-size: 56px; font-weight: 800; }
+  .end p { position: absolute; left: 72px; top: 350px; font-size: 22px; color: #dbeafe; }
+  .end .box { position: absolute; left: 72px; top: 470px; padding: 18px 26px; border: 2px solid rgba(255,255,255,0.6); border-radius: 12px; font-size: 17px; }
+</style>
+</head>
+<body>
+
+<section class="slide cover">
+  <div class="side"><div class="lbl">REPORT</div><div class="big">Q3</div></div>
+  <h1>신제품 '라이트핏' 출시<br>3개월 결과 보고</h1>
+  <div class="sub">판매·고객 반응·다음 분기 계획 정리</div>
+  <div class="who">상품기획팀 · 2026.10<br>사내 공유용 예시 자료</div>
+  <aside class="notes">출시 후 3개월 동안의 결과를 한 장씩 정리했습니다.</aside>
+</section>
+
+<section class="slide">
+  <div class="bar-top"></div>
+  <div class="tag">SUMMARY</div>
+  <div class="title">한눈에 보는 3개월 성적표</div>
+  <div class="kpis">
+    <div class="kpi"><div class="k">누적 판매량</div><div class="v">4.8<small>만 개</small></div><div class="d">▲ 목표 대비 120%</div></div>
+    <div class="kpi"><div class="k">재구매율</div><div class="v">32<small>%</small></div><div class="d">▲ 기존 제품보다 9%p</div></div>
+    <div class="kpi"><div class="k">평균 별점</div><div class="v">4.6<small>/ 5</small></div><div class="d">▲ 리뷰 2,140건</div></div>
+    <div class="kpi"><div class="k">반품률</div><div class="v">3.1<small>%</small></div><div class="d down">▼ 사이즈 문의 증가</div></div>
+  </div>
+  <div class="summary">
+    <h3>핵심 정리</h3>
+    <ul>
+      <li>판매는 목표를 넘겼고, 특히 20~30대 온라인 구매가 전체의 64%를 차지했습니다.</li>
+      <li>반품 사유 1위는 사이즈였습니다. 상세페이지 사이즈표를 다음 달까지 바꿉니다.</li>
+    </ul>
+  </div>
+  <div class="foot">상품기획팀<span class="r">2</span></div>
+</section>
+
+<section class="slide">
+  <div class="bar-top"></div>
+  <div class="tag">PROGRESS</div>
+  <div class="title">채널별 목표 달성률</div>
+  <div class="prog">
+    <div class="row"><div class="row-h"><span class="name">자사몰</span><span class="pct">138%</span></div><div class="track"><div class="fill" style="width:100%"></div></div></div>
+    <div class="row"><div class="row-h"><span class="name">오픈마켓</span><span class="pct">112%</span></div><div class="track"><div class="fill" style="width:100%"></div></div></div>
+    <div class="row"><div class="row-h"><span class="name">오프라인 매장</span><span class="pct">84%</span></div><div class="track"><div class="fill" style="width:84%"></div></div></div>
+    <div class="row"><div class="row-h"><span class="name">해외 직구</span><span class="pct">47%</span></div><div class="track"><div class="fill" style="width:47%"></div></div></div>
+  </div>
+  <div class="memo">
+    <h3>팀 코멘트</h3>
+    <p>온라인은 목표를 넘겼지만 오프라인과 해외는 아직 부족합니다. 매장 진열 위치와 해외 배송비가 원인으로 보입니다.</p>
+    <div class="em">4분기에는<br>오프라인 진열부터<br>바꿉니다</div>
+  </div>
+  <div class="foot">상품기획팀<span class="r">3</span></div>
+</section>
+
+<section class="slide">
+  <div class="bar-top"></div>
+  <div class="tag">NEXT STEP</div>
+  <div class="title">지금과 4분기 계획 비교</div>
+  <div class="cols">
+    <div class="col a">
+      <span class="chip">지금</span>
+      <h3>온라인 위주 판매</h3>
+      <ul><li>광고비의 80%를 SNS에 사용</li><li>매장은 계산대 옆 소형 진열</li><li>사이즈표는 표 하나만 제공</li><li>해외 배송비 고객 부담</li></ul>
+    </div>
+    <div class="col b">
+      <span class="chip">4분기 계획</span>
+      <h3>온·오프라인 함께 키우기</h3>
+      <ul><li>광고비 30%를 매장 체험 행사로</li><li>매장 입구 전용 진열대 설치</li><li>키·몸무게로 사이즈 추천 기능</li><li>해외 5만 원 이상 무료 배송</li></ul>
+    </div>
+  </div>
+  <div class="foot">상품기획팀<span class="r">4</span></div>
+</section>
+
+<section class="slide end">
+  <h2>감사합니다</h2>
+  <p>질문과 의견은 언제든 편하게 남겨 주세요.</p>
+  <div class="box">상품기획팀 · plan@example.com</div>
+</section>
+
+</body>
+</html>

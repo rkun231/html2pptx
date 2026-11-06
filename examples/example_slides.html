@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>모닝브루 2027 사업계획 (예시)</title>
+<!--
+  ▶ html2pptx 변환 규칙 (이 파일이 예시)
+  - 슬라이드 하나 = <section class="slide"> 하나, 크기는 1280×720px
+  - 글자는 진짜 텍스트로 (이미지 글자 X) → PPT에서 바로 수정 가능
+  - 배경색·테두리·둥근 모서리·그라데이션 상자 → PPT 도형으로 변환
+  - <svg>, <canvas>, data-ppt="image" 요소 → 그림으로 변환
+  - data-ppt="skip" → 변환에서 제외
+  - <aside class="notes"> → 발표자 노트
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #d9dce1; font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif; color: #1f2430; }
+  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; background: #fbfaf7; margin: 24px auto; }
+  .notes { display: none; }
+
+  .kicker { font-size: 15px; font-weight: 700; letter-spacing: 3px; color: #b5651d; }
+  h2 { font-size: 40px; font-weight: 800; line-height: 1.25; }
+  .page { position: absolute; right: 56px; bottom: 32px; font-size: 13px; color: #9aa0ab; }
+  .head { position: absolute; left: 72px; top: 60px; right: 72px; }
+  .head h2 { margin-top: 10px; }
+
+  /* 1. 표지 */
+  .cover { background: linear-gradient(135deg, #3b2418 0%, #7a4a2b 100%); color: #fff; }
+  .cover .circle { position: absolute; right: -120px; top: -120px; width: 520px; height: 520px; border-radius: 50%; background: rgba(255,255,255,0.08); }
+  .cover .circle2 { position: absolute; right: 140px; bottom: -180px; width: 360px; height: 360px; border-radius: 50%; background: rgba(240,180,110,0.18); }
+  .cover .badge { position: absolute; left: 80px; top: 200px; display: inline-block; padding: 8px 18px; border-radius: 999px; background: #f0b46e; color: #3b2418; font-size: 15px; font-weight: 800; }
+  .cover h1 { position: absolute; left: 80px; top: 256px; font-size: 68px; font-weight: 800; line-height: 1.15; }
+  .cover .sub { position: absolute; left: 80px; top: 440px; font-size: 22px; color: #ead9c8; }
+  .cover .meta { position: absolute; left: 80px; bottom: 64px; font-size: 15px; color: #cdb6a1; }
+
+  /* 2. 목차 */
+  .agenda { position: absolute; left: 72px; top: 200px; width: 1136px; }
+  .agenda .row { display: flex; align-items: center; height: 84px; border-bottom: 1px solid #e3ded5; }
+  .agenda .num { width: 90px; font-size: 30px; font-weight: 800; color: #b5651d; }
+  .agenda .ttl { width: 420px; font-size: 24px; font-weight: 700; }
+  .agenda .desc { font-size: 17px; color: #6b7280; }
+
+  /* 3. 카드 3개 */
+  .cards { position: absolute; left: 72px; top: 230px; width: 1136px; display: flex; gap: 28px; }
+  .card { flex: 1; height: 380px; background: #fff; border: 1px solid #e6e1d8; border-radius: 18px; padding: 36px 32px; border-top: 6px solid #b5651d; }
+  .card .ico { width: 56px; height: 56px; border-radius: 14px; background: #f6e7d6; }
+  .card .big { margin-top: 26px; font-size: 52px; font-weight: 800; color: #3b2418; }
+  .card .big span { font-size: 22px; font-weight: 700; color: #b5651d; }
+  .card h3 { margin-top: 10px; font-size: 21px; font-weight: 700; }
+  .card p { margin-top: 12px; font-size: 16px; line-height: 1.6; color: #5b6170; }
+
+  /* 4. 막대그래프 + 도넛 */
+  .chart { position: absolute; left: 72px; top: 210px; width: 700px; height: 420px; background: #fff; border-radius: 18px; border: 1px solid #e6e1d8; padding: 30px 36px; }
+  .chart .cap { font-size: 16px; font-weight: 700; color: #6b7280; }
+  .bars { position: absolute; left: 36px; right: 36px; bottom: 56px; height: 280px; display: flex; align-items: flex-end; gap: 34px; border-bottom: 2px solid #d5cfc4; }
+  .bar { flex: 1; background: #d8b892; border-radius: 8px 8px 0 0; position: relative; }
+  .bar.now { background: #b5651d; }
+  .bar .v { position: absolute; top: -30px; left: 0; right: 0; text-align: center; font-size: 15px; font-weight: 700; }
+  .xl { position: absolute; left: 36px; right: 36px; bottom: 22px; display: flex; gap: 34px; }
+  .xl div { flex: 1; text-align: center; font-size: 14px; color: #6b7280; }
+  .side { position: absolute; left: 800px; top: 210px; width: 408px; height: 420px; background: #3b2418; border-radius: 18px; color: #fff; padding: 30px 36px; }
+  .side .cap { font-size: 16px; font-weight: 700; color: #e2c8ae; }
+  .side svg { position: absolute; left: 114px; top: 86px; }
+  .side .legend { position: absolute; left: 36px; right: 36px; bottom: 30px; font-size: 15px; line-height: 1.9; color: #ead9c8; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+
+  /* 5. 표 */
+  table { position: absolute; left: 72px; top: 210px; width: 1136px; border-collapse: collapse; font-size: 17px; }
+  th { background: #3b2418; color: #fff; text-align: left; padding: 16px 22px; font-weight: 700; }
+  td { padding: 16px 22px; border-bottom: 1px solid #e3ded5; background: #fff; }
+  tr:nth-child(even) td { background: #f7f2ea; }
+  td.ok { color: #1f7a4d; font-weight: 700; }
+  td.wip { color: #b5651d; font-weight: 700; }
+
+  /* 6. 마무리 */
+  .end { background: #1f2430; color: #fff; }
+  .end .q { position: absolute; left: 120px; top: 210px; width: 1040px; font-size: 44px; font-weight: 800; line-height: 1.4; }
+  .end .q b { color: #f0b46e; }
+  .end .line { position: absolute; left: 120px; top: 170px; width: 80px; height: 6px; background: #f0b46e; border-radius: 3px; }
+  .end .who { position: absolute; left: 120px; top: 470px; font-size: 18px; color: #aab0bc; }
+  .end ul { position: absolute; left: 120px; top: 540px; font-size: 17px; color: #d5d9e0; line-height: 1.8; padding-left: 22px; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="slide cover">
+  <div class="circle"></div><div class="circle2"></div>
+  <div class="badge">2027 BUSINESS PLAN</div>
+  <h1>모닝브루<br>동네 커피의 다음 10년</h1>
+  <div class="sub">매장 3곳에서 30곳으로 — 구독형 원두와 픽업 중심 매장 전략</div>
+  <div class="meta">기획팀 · 2026년 10월 · 예시 자료</div>
+  <aside class="notes">표지입니다. 이 노트는 PPT 발표자 노트로 들어갑니다.</aside>
+</section>
+
+<!-- 2. 목차 -->
+<section class="slide">
+  <div class="head"><div class="kicker">AGENDA</div><h2>오늘 다룰 내용</h2></div>
+  <div class="agenda">
+    <div class="row"><div class="num">01</div><div class="ttl">2026년 돌아보기</div><div class="desc">매출, 재방문율, 메뉴별 성과</div></div>
+    <div class="row"><div class="num">02</div><div class="ttl">핵심 전략 세 가지</div><div class="desc">구독 원두 · 픽업 매장 · 지역 협업</div></div>
+    <div class="row"><div class="num">03</div><div class="ttl">숫자로 보는 성장</div><div class="desc">분기별 매출 추이와 고객 구성</div></div>
+    <div class="row"><div class="num">04</div><div class="ttl">실행 일정</div><div class="desc">분기별 마일스톤과 담당</div></div>
+  </div>
+  <div class="page">02</div>
+</section>
+
+<!-- 3. 카드 -->
+<section class="slide">
+  <div class="head"><div class="kicker">STRATEGY</div><h2>2027년, 이 세 가지에 집중합니다</h2></div>
+  <div class="cards">
+    <div class="card"><div class="ico"></div><div class="big">1.2<span>만 명</span></div><h3>원두 구독 회원</h3><p>격주 배송 구독을 기본 상품으로 두고, 첫 달 50% 할인으로 진입 장벽을 낮춥니다.</p></div>
+    <div class="card"><div class="ico"></div><div class="big">27<span>곳</span></div><h3>픽업 전용 매장</h3><p>좌석 없는 10평 이하 매장으로 임대료를 줄이고, 앱 주문 비중을 70%까지 올립니다.</p></div>
+    <div class="card"><div class="ico"></div><div class="big">40<span>개</span></div><h3>지역 협업 메뉴</h3><p>동네 빵집·농장과 시즌 메뉴를 함께 만들어 매장마다 다른 이야깃거리를 만듭니다.</p></div>
+  </div>
+  <div class="page">03</div>
+</section>
+
+<!-- 4. 차트 -->
+<section class="slide">
+  <div class="head"><div class="kicker">NUMBERS</div><h2>분기 매출은 꾸준히 오르는 중</h2></div>
+  <div class="chart">
+    <div class="cap">분기별 매출 (단위: 억 원)</div>
+    <div class="bars">
+      <div class="bar" style="height:38%"><div class="v">3.1</div></div>
+      <div class="bar" style="height:52%"><div class="v">4.2</div></div>
+      <div class="bar" style="height:61%"><div class="v">4.9</div></div>
+      <div class="bar" style="height:74%"><div class="v">5.9</div></div>
+      <div class="bar now" style="height:92%"><div class="v">7.4</div></div>
+    </div>
+    <div class="xl"><div>25 Q3</div><div>25 Q4</div><div>26 Q1</div><div>26 Q2</div><div>26 Q3</div></div>
+  </div>
+  <div class="side">
+    <div class="cap">고객 구성</div>
+    <svg width="180" height="180" viewBox="0 0 42 42">
+      <circle cx="21" cy="21" r="15.9" fill="none" stroke="#5a3a28" stroke-width="6"></circle>
+      <circle cx="21" cy="21" r="15.9" fill="none" stroke="#f0b46e" stroke-width="6" stroke-dasharray="58 42" stroke-dashoffset="25"></circle>
+      <circle cx="21" cy="21" r="15.9" fill="none" stroke="#d8b892" stroke-width="6" stroke-dasharray="27 73" stroke-dashoffset="67"></circle>
+    </svg>
+    <div class="legend">
+      <div><span class="dot" style="background:#f0b46e"></span>직장인 출근길 58%</div>
+      <div><span class="dot" style="background:#d8b892"></span>구독 회원 27%</div>
+      <div><span class="dot" style="background:#5a3a28"></span>기타 15%</div>
+    </div>
+  </div>
+  <div class="page">04</div>
+</section>
+
+<!-- 5. 표 -->
+<section class="slide">
+  <div class="head"><div class="kicker">ROADMAP</div><h2>분기별 실행 일정</h2></div>
+  <table>
+    <tr><th>분기</th><th>주요 과제</th><th>담당</th><th>상태</th></tr>
+    <tr><td>1분기</td><td>구독 앱 정식 출시, 첫 달 할인 프로모션</td><td>서비스팀</td><td class="ok">준비 완료</td></tr>
+    <tr><td>2분기</td><td>픽업 매장 8곳 오픈 (수도권 역세권)</td><td>매장개발팀</td><td class="wip">부지 협의 중</td></tr>
+    <tr><td>3분기</td><td>지역 협업 시즌 메뉴 1차 출시</td><td>메뉴개발팀</td><td class="wip">파트너 모집 중</td></tr>
+    <tr><td>4분기</td><td>누적 매장 30곳, 구독 회원 1.2만 명 달성</td><td>전사</td><td>목표</td></tr>
+  </table>
+  <div class="page">05</div>
+</section>
+
+<!-- 6. 마무리 -->
+<section class="slide end">
+  <div class="line"></div>
+  <div class="q">좋은 커피는 멀리 있지 않습니다.<br><b>집 앞 300미터</b>에 있어야 합니다.</div>
+  <div class="who">모닝브루 기획팀</div>
+  <ul>
+    <li>문의: plan@morningbrew.example</li>
+    <li>이 슬라이드는 변환 테스트용 예시입니다</li>
+  </ul>
+</section>
+
+</body>
+</html>

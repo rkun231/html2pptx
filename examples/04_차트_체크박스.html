@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>월간 운영 리포트 — 차트·체크박스 예시</title>
+<!--
+  ▶ 차트: Chart.js로 그린 <canvas> → PPT '진짜 차트'로 변환 (오른쪽 클릭 → 데이터 편집 가능)
+          변환할 때 인터넷이 연결돼 있어야 Chart.js를 불러올 수 있어요.
+  ▶ 체크박스: <input type="checkbox"> 또는 data-ppt="checkbox" 요소
+          → PPT 슬라이드쇼(F5)에서 클릭할 때마다 체크가 켜졌다 꺼졌다 함
+-->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e2e8f0; font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif; color: #0f172a; }
+  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; background: #f8fafc; margin: 24px auto; }
+  .notes { display: none; }
+  .tag { position: absolute; left: 64px; top: 52px; font-size: 14px; font-weight: 800; color: #0d9488; letter-spacing: 2px; }
+  .h { position: absolute; left: 64px; top: 78px; font-size: 36px; font-weight: 800; }
+  .pg { position: absolute; right: 56px; bottom: 28px; font-size: 13px; color: #94a3b8; }
+  .card { position: absolute; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px 28px; }
+  .card .cap { font-size: 15px; font-weight: 700; color: #475569; }
+  .card .cv { position: absolute; left: 20px; right: 20px; top: 60px; bottom: 20px; }
+
+  .kpi { position: absolute; left: 900px; width: 316px; height: 140px; background: #0f766e; border-radius: 16px; padding: 24px 28px; color: #fff; }
+  .kpi .k { font-size: 15px; color: #ccfbf1; font-weight: 600; }
+  .kpi .v { margin-top: 10px; font-size: 44px; font-weight: 800; }
+  .kpi.alt { background: #ffffff; border: 1px solid #e2e8f0; color: #0f172a; }
+  .kpi.alt .k { color: #64748b; }
+
+  /* 체크리스트 */
+  .todo { position: absolute; left: 64px; top: 170px; width: 640px; }
+  .todo label { display: flex; align-items: center; height: 74px; border-bottom: 1px solid #e2e8f0; font-size: 20px; font-weight: 600; cursor: pointer; }
+  .todo input { width: 28px; height: 28px; margin-right: 20px; accent-color: #0d9488; flex: none; }
+  .todo .who { margin-left: auto; font-size: 15px; font-weight: 600; color: #64748b; }
+  .side { position: absolute; left: 760px; top: 170px; width: 456px; height: 460px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 32px; }
+  .side h3 { font-size: 20px; font-weight: 800; }
+  .side .row { display: flex; align-items: center; height: 64px; font-size: 18px; }
+  .chk { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #f97316; margin-right: 16px; flex: none; cursor: pointer; }
+  .chk.on { background: #f97316; }
+  .side .hint { margin-top: 24px; padding: 16px 18px; background: #fff7ed; border-radius: 12px; font-size: 15px; line-height: 1.6; color: #9a3412; }
+</style>
+</head>
+<body>
+
+<!-- 1. 세로 막대 (2계열) -->
+<section class="slide">
+  <div class="tag">REVENUE</div>
+  <div class="h">월별 매출: 올해가 작년보다 높아요</div>
+  <div class="card" style="left:64px; top:170px; width:808px; height:470px">
+    <div class="cap">월별 매출 (단위: 백만 원)</div>
+    <div class="cv"><canvas id="c1"></canvas></div>
+  </div>
+  <div class="kpi" style="top:170px"><div class="k">올해 누적 매출</div><div class="v">9.8억</div></div>
+  <div class="kpi alt" style="top:330px"><div class="k">작년 대비</div><div class="v" style="color:#0d9488">+24%</div></div>
+  <div class="kpi alt" style="top:490px; height:150px"><div class="k">가장 높은 달</div><div class="v">6월</div></div>
+  <aside class="notes">차트를 오른쪽 클릭 → 데이터 편집으로 숫자를 바꿔 보세요.</aside>
+  <div class="pg">1</div>
+</section>
+
+<!-- 2. 도넛 + 가로 막대 -->
+<section class="slide">
+  <div class="tag">CHANNEL</div>
+  <div class="h">어디서 팔리고, 무엇이 팔리나</div>
+  <div class="card" style="left:64px; top:170px; width:500px; height:470px">
+    <div class="cap">판매 채널 비중</div>
+    <div class="cv"><canvas id="c2"></canvas></div>
+  </div>
+  <div class="card" style="left:592px; top:170px; width:624px; height:470px">
+    <div class="cap">상품별 판매량 TOP 5</div>
+    <div class="cv"><canvas id="c3"></canvas></div>
+  </div>
+  <div class="pg">2</div>
+</section>
+
+<!-- 3. 꺾은선 (부드러운 선) -->
+<section class="slide">
+  <div class="tag">TRAFFIC</div>
+  <div class="h">방문자는 늘고, 이탈률은 줄었어요</div>
+  <div class="card" style="left:64px; top:170px; width:1152px; height:470px">
+    <div class="cap">주간 방문자 수와 재방문자 수 (명)</div>
+    <div class="cv"><canvas id="c4"></canvas></div>
+  </div>
+  <div class="pg">3</div>
+</section>
+
+<!-- 4. 누적 막대 + 영역 -->
+<section class="slide">
+  <div class="tag">COST</div>
+  <div class="h">비용 구성과 고객 수 변화</div>
+  <div class="card" style="left:64px; top:170px; width:560px; height:470px">
+    <div class="cap">분기별 비용 구성 (백만 원)</div>
+    <div class="cv"><canvas id="c5"></canvas></div>
+  </div>
+  <div class="card" style="left:656px; top:170px; width:560px; height:470px">
+    <div class="cap">누적 고객 수 (천 명)</div>
+    <div class="cv"><canvas id="c6"></canvas></div>
+  </div>
+  <div class="pg">4</div>
+</section>
+
+<!-- 5. 체크박스 -->
+<section class="slide">
+  <div class="tag">TO DO</div>
+  <div class="h">다음 달 할 일 (클릭해서 체크해 보세요)</div>
+  <div class="todo">
+    <label><input type="checkbox" checked>상세페이지 사이즈표 교체<span class="who">디자인팀</span></label>
+    <label><input type="checkbox" checked>여름 시즌 재고 정리<span class="who">물류팀</span></label>
+    <label><input type="checkbox">신규 회원 쿠폰 문구 수정<span class="who">마케팅팀</span></label>
+    <label><input type="checkbox">고객 문의 응답 시간 줄이기<span class="who">CS팀</span></label>
+    <label><input type="checkbox">다음 분기 예산안 제출<span class="who">경영지원</span></label>
+  </div>
+  <div class="side">
+    <h3>회의 준비물</h3>
+    <div class="row"><div class="chk on" data-ppt="checkbox"></div>지난달 매출 자료</div>
+    <div class="row"><div class="chk" data-ppt="checkbox"></div>채널별 광고비 내역</div>
+    <div class="row"><div class="chk" data-ppt="checkbox"></div>고객 설문 결과</div>
+    <div class="hint">PPT 슬라이드쇼(F5)에서 체크박스를 클릭하면 체크가 켜졌다 꺼졌다 해요.</div>
+  </div>
+  <div class="pg">5</div>
+</section>
+
+<script>
+  // HTML에서도 동그라미 체크가 눌리게
+  document.querySelectorAll('[data-ppt="checkbox"]').forEach(el => el.addEventListener('click', () => el.classList.toggle('on')));
+
+  if (window.Chart) {
+    Chart.defaults.font.family = "'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif";
+    Chart.defaults.font.size = 13;
+    Chart.defaults.color = '#475569';
+    Chart.defaults.maintainAspectRatio = false;
+    const grid = { color: '#e2e8f0' };
+    const months = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월'];
+
+    new Chart(c1, { type: 'bar',
+      data: { labels: months, datasets: [
+        { label: '작년', data: [62, 70, 74, 80, 85, 92, 88, 84, 90], backgroundColor: '#cbd5e1' },
+        { label: '올해', data: [78, 86, 95, 101, 112, 128, 119, 111, 122], backgroundColor: '#0d9488' } ] },
+      options: { plugins: { legend: { position: 'top', align: 'end' } }, scales: { y: { grid, beginAtZero: true }, x: { grid: { display: false } } } } });
+
+    new Chart(c2, { type: 'doughnut',
+      data: { labels: ['자사몰', '오픈마켓', '오프라인', '해외'], datasets: [
+        { data: [42, 31, 19, 8], backgroundColor: ['#0d9488', '#14b8a6', '#5eead4', '#f97316'], borderColor: '#ffffff', borderWidth: 3 } ] },
+      options: { cutout: '60%', plugins: { legend: { position: 'right' } } } });
+
+    new Chart(c3, { type: 'bar',
+      data: { labels: ['린넨 셔츠', '와이드 팬츠', '반팔 니트', '버킷햇', '샌들'], datasets: [
+        { label: '판매량', data: [1840, 1520, 1210, 960, 720], backgroundColor: ['#f97316', '#0d9488', '#0d9488', '#0d9488', '#0d9488'] } ] },
+      options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid }, y: { grid: { display: false } } } } });
+
+    new Chart(c4, { type: 'line',
+      data: { labels: ['1주', '2주', '3주', '4주', '5주', '6주', '7주', '8주', '9주', '10주'], datasets: [
+        { label: '방문자', data: [3200, 3500, 3400, 3900, 4300, 4100, 4800, 5200, 5100, 5600], borderColor: '#0d9488', backgroundColor: '#0d9488', tension: 0.35, borderWidth: 3, pointRadius: 4 },
+        { label: '재방문자', data: [900, 1000, 1080, 1200, 1350, 1400, 1600, 1750, 1800, 2050], borderColor: '#f97316', backgroundColor: '#f97316', tension: 0.35, borderWidth: 3, pointRadius: 4 } ] },
+      options: { plugins: { legend: { position: 'top', align: 'end' } }, scales: { y: { grid }, x: { grid: { display: false } } } } });
+
+    new Chart(c5, { type: 'bar',
+      data: { labels: ['1분기', '2분기', '3분기', '4분기(예상)'], datasets: [
+        { label: '인건비', data: [120, 124, 130, 132], backgroundColor: '#0f766e' },
+        { label: '광고비', data: [60, 82, 75, 90], backgroundColor: '#14b8a6' },
+        { label: '물류비', data: [40, 46, 52, 50], backgroundColor: '#99f6e4' } ] },
+      options: { plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, grid } } } });
+
+    new Chart(c6, { type: 'line',
+      data: { labels: months, datasets: [
+        { label: '누적 고객', data: [12, 15, 19, 24, 30, 37, 43, 50, 58], fill: true, borderColor: '#f97316', backgroundColor: 'rgba(249,115,22,0.18)', tension: 0.3, borderWidth: 3, pointRadius: 0 } ] },
+      options: { plugins: { legend: { display: false } }, scales: { y: { grid, beginAtZero: true }, x: { grid: { display: false } } } } });
+  }
+</script>
+</body>
+</html>
